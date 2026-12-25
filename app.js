@@ -1072,13 +1072,12 @@
     function viewManagerOrders() {
         const db = Store.getDB();
         const orders = [...db.orders].sort((a, b) => b.created_at.localeCompare(a.created_at));
-        const statuses = ["Pending", "Confirmed", "Preparing", "Ready", "Completed", "Cancelled"];
 
         appEl.innerHTML = `
       ${renderManagerNavbar("manager-orders")}
       <div class="wide-container">
         <h1 style="font-family:'Playfair Display',serif;color:#6F4E37;margin-bottom:6px;">Manage Orders</h1>
-        <p style="color:#806b5b;margin-bottom:24px;">View customer orders and update order status.</p>
+        <p style="color:#806b5b;margin-bottom:24px;">View and monitor all customer orders and their latest status.</p>
 
         ${orders.length
                 ? orders
@@ -1105,13 +1104,6 @@
 
             <p style="margin-top:14px;"><strong>Subtotal:</strong> ${rm(o.subtotal)} &nbsp;|&nbsp; <strong>Delivery:</strong> ${rm(o.delivery_fee)} &nbsp;|&nbsp; <strong>Total:</strong> ${rm(o.total)}</p>
 
-            <form class="status-form-row" data-order-status="${o.id}">
-              <label style="font-weight:600;color:#6F4E37;">Update Status:</label>
-              <select name="status">
-                ${statuses.map((st) => `<option value="${st}" ${o.order_status === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
-              <button type="submit" class="btn-sm">Update Status</button>
-            </form>
           </div>
         `
                     )
@@ -1122,17 +1114,6 @@
     `;
 
         bindCommonNav();
-        appEl.querySelectorAll("[data-order-status]").forEach((form) => {
-            form.addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const orderId = form.dataset.orderStatus;
-                const newStatus = new FormData(form).get("status");
-                const res = await Store.updateOrderStatus(orderId, newStatus);
-                showToast(res.message);
-                await Store.loadDB();
-                viewManagerOrders();
-            });
-        });
     }
 
     function viewManagerMenu(params) {
