@@ -143,7 +143,7 @@
           </div>
           <div class="auth-links">
             Don't have an account? <a href="#register">Register</a><br><br>
-            Staff / Admin? <a href="#manager-login">Manager Login &rarr;</a>
+            Are you a staff member? <a href="staff.html">Staff Login &rarr;</a>
           </div>
         </div>
       </div>
