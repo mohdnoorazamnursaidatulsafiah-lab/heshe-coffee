@@ -13,9 +13,13 @@
   app.innerHTML=`<div class="staff-login"><div class="auth-card"><div class="auth-logo">He&amp;She Coffee</div><h1>Staff Login</h1><p class="auth-subtitle">Login to the staff portal.</p><div id="staffAlert"></div><form id="staffLoginForm"><div class="form-group"><label>Staff Role</label><select name="role" required><option value="">Select your role</option><option>Kitchen staff</option><option>Cashier / Barista</option></select></div><div class="form-group"><label>Email Address</label><input type="email" name="email" required placeholder="Enter staff email"></div><div class="form-group"><label>Password</label><input type="password" name="password" required placeholder="Enter password"></div><button class="checkout-button full-width" type="submit">Login</button></form><div class="auth-links"><a href="index.html#login">Back to Customer Login</a></div></div></div>`;
   document.getElementById("staffLoginForm").addEventListener("submit",async e=>{
    e.preventDefault();const fd=new FormData(e.target),role=fd.get("role"),email=fd.get("email").trim();
-   const {data:user,error}=await sb().from("users").select("id,name,email,role,password").eq("role",role).ilike("email",email).maybeSingle();
+   const alertBox=document.getElementById("staffAlert");
+   const {data:user,error}=await sb().from("users").select("id,name,email,role,password").ilike("email",email).maybeSingle();
+   if(error){alertBox.innerHTML='<div class="alert alert-error">Database access error: '+esc(error.message)+'. Check Supabase users table SELECT permission / RLS policy.</div>';return}
+   if(!user){alertBox.innerHTML='<div class="alert alert-error">Email not found in public.users. Check the email spelling.</div>';return}
+   if(user.role!==role){alertBox.innerHTML='<div class="alert alert-error">This account role is '+esc(user.role)+', but you selected '+esc(role)+'. Please choose the matching role.</div>';return}
    const pass=fd.get("password"),hashed=await hash(pass);
-   if(error||!user||(user.password!==pass&&user.password!==hashed)){document.getElementById("staffAlert").innerHTML='<div class="alert alert-error">Invalid staff role, email or password.</div>';return}
+   if(user.password!==pass&&user.password!==hashed){alertBox.innerHTML='<div class="alert alert-error">Email and role match, but password does not match the stored password. Check how the password was saved.</div>';return}
    localStorage.setItem(SESSION,JSON.stringify({id:user.id,role:user.role}));dashboard(user);
   });
  }
