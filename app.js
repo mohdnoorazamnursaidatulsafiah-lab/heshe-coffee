@@ -107,7 +107,7 @@
                 e.preventDefault();
                 Store.clearManagerSession();
                 showToast("Manager logged out.");
-                navigate("#manager-login");
+                window.location.href = "staff.html";
             });
         }
     }
