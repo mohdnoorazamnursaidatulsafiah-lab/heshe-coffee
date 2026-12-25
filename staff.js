@@ -3,14 +3,14 @@
  const SESSION="heshe_staff_session_v1";
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>"RM "+Number(v||0).toFixed(2);
- const roles=["Kitchen Staff","Cashier / Barista"];
+ const roles=["Kitchen Staff","Cashier / Barista","Manager"];
  const sb=()=>window.sb;
  function notify(msg){toast.textContent=msg;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2600)}
  async function hash(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
  function session(){try{return JSON.parse(localStorage.getItem(SESSION))}catch(e){return null}}
  function logout(){localStorage.removeItem(SESSION);login()}
  function login(){
-  app.innerHTML=`<div class="staff-login"><div class="auth-card"><div class="auth-logo">He&amp;She Coffee</div><h1>Staff Login</h1><p class="auth-subtitle">Login to the staff portal.</p><div id="staffAlert"></div><form id="staffLoginForm"><div class="form-group"><label>Staff Role</label><select name="role" required><option value="">Select your role</option><option>Kitchen Staff</option><option>Cashier / Barista</option></select></div><div class="form-group"><label>Email Address</label><input type="email" name="email" required placeholder="Enter staff email"></div><div class="form-group"><label>Password</label><input type="password" name="password" required placeholder="Enter password"></div><button class="checkout-button full-width" type="submit">Login</button></form><div class="auth-links"><a href="index.html#login">Back to Customer Login</a></div></div></div>`;
+  app.innerHTML=`<div class="staff-login"><div class="auth-card"><div class="auth-logo">He&amp;She Coffee</div><h1>Staff Login</h1><p class="auth-subtitle">Login to the staff portal.</p><div id="staffAlert"></div><form id="staffLoginForm"><div class="form-group"><label>Staff Role</label><select name="role" required><option value="">Select your role</option><option>Kitchen Staff</option><option>Cashier / Barista</option><option>Manager</option></select></div><div class="form-group"><label>Email Address</label><input type="email" name="email" required placeholder="Enter staff email"></div><div class="form-group"><label>Password</label><input type="password" name="password" required placeholder="Enter password"></div><button class="checkout-button full-width" type="submit">Login</button></form><div class="auth-links"><a href="index.html#login">Back to Customer Login</a></div></div></div>`;
   document.getElementById("staffLoginForm").addEventListener("submit",async e=>{
    e.preventDefault();const fd=new FormData(e.target),role=fd.get("role"),email=fd.get("email").trim();
    const alertBox=document.getElementById("staffAlert");
@@ -20,6 +20,11 @@
    if(user.role!==role){alertBox.innerHTML='<div class="alert alert-error">This account role is '+esc(user.role)+', but you selected '+esc(role)+'. Please choose the matching role.</div>';return}
    const pass=fd.get("password"),hashed=await hash(pass);
    if(user.password!==pass&&user.password!==hashed){alertBox.innerHTML='<div class="alert alert-error">Email and role match, but password does not match the stored password. Check how the password was saved.</div>';return}
+   if(role==="Manager"){
+    localStorage.setItem("heshe_manager_session_v1",JSON.stringify({id:user.id}));
+    window.location.href="index.html#manager-dashboard";
+    return;
+   }
    localStorage.setItem(SESSION,JSON.stringify({id:user.id,role:user.role}));dashboard(user);
   });
  }
