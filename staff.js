@@ -71,10 +71,11 @@
    if(error){notify("Unable to confirm collection: "+error.message);btn.disabled=false;return}notify("Order collection confirmed.");await dashboard(user);
   });
  }
- async function start(){
-  const s=session();if(!s||!roles.includes(s.role)){login();return}
-  const {data:user,error}=await sb().from("users").select("id,name,email,role").eq("id",s.id).eq("role",s.role).maybeSingle();
-  if(error||!user){logout();return}dashboard(user);
+ // Always show the role-selection login page when Staff Login is opened.
+ // A previous staff session must not bypass role selection and open a dashboard automatically.
+ function start(){
+  localStorage.removeItem(SESSION);
+  login();
  }
  start();
 })();
