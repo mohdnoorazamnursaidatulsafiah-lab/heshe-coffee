@@ -3,14 +3,14 @@
  const SESSION="heshe_staff_session_v1";
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>"RM "+Number(v||0).toFixed(2);
- const roles=["Kitchen staff","Cashier / Barista"];
+ const roles=["Kitchen Staff","Cashier / Barista"];
  const sb=()=>window.sb;
  function notify(msg){toast.textContent=msg;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2600)}
  async function hash(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
  function session(){try{return JSON.parse(localStorage.getItem(SESSION))}catch(e){return null}}
  function logout(){localStorage.removeItem(SESSION);login()}
  function login(){
-  app.innerHTML=`<div class="staff-login"><div class="auth-card"><div class="auth-logo">He&amp;She Coffee</div><h1>Staff Login</h1><p class="auth-subtitle">Login to the staff portal.</p><div id="staffAlert"></div><form id="staffLoginForm"><div class="form-group"><label>Staff Role</label><select name="role" required><option value="">Select your role</option><option>Kitchen staff</option><option>Cashier / Barista</option></select></div><div class="form-group"><label>Email Address</label><input type="email" name="email" required placeholder="Enter staff email"></div><div class="form-group"><label>Password</label><input type="password" name="password" required placeholder="Enter password"></div><button class="checkout-button full-width" type="submit">Login</button></form><div class="auth-links"><a href="index.html#login">Back to Customer Login</a></div></div></div>`;
+  app.innerHTML=`<div class="staff-login"><div class="auth-card"><div class="auth-logo">He&amp;She Coffee</div><h1>Staff Login</h1><p class="auth-subtitle">Login to the staff portal.</p><div id="staffAlert"></div><form id="staffLoginForm"><div class="form-group"><label>Staff Role</label><select name="role" required><option value="">Select your role</option><option>Kitchen Staff</option><option>Cashier / Barista</option></select></div><div class="form-group"><label>Email Address</label><input type="email" name="email" required placeholder="Enter staff email"></div><div class="form-group"><label>Password</label><input type="password" name="password" required placeholder="Enter password"></div><button class="checkout-button full-width" type="submit">Login</button></form><div class="auth-links"><a href="index.html#login">Back to Customer Login</a></div></div></div>`;
   document.getElementById("staffLoginForm").addEventListener("submit",async e=>{
    e.preventDefault();const fd=new FormData(e.target),role=fd.get("role"),email=fd.get("email").trim();
    const alertBox=document.getElementById("staffAlert");
@@ -38,7 +38,7 @@
   const items=o.items.map(i=>`<li>${esc(i.product_name)} × ${Number(i.quantity)} — ${money(i.line_total)}</li>`).join("");
   const pay=o.payment?.payment_status||"Pending";
   let actions="";
-  if(role==="Kitchen staff"){
+  if(role==="Kitchen Staff"){
    const next=o.order_status==="Pending"?"Confirmed":o.order_status==="Confirmed"?"Preparing":o.order_status==="Preparing"?"Ready":null;
    actions=next?`<div class="staff-actions"><span class="staff-muted">Next step: ${next}</span><button class="staff-btn" data-status="${next}" data-id="${o.id}">Update to ${next}</button></div>`:"";
   } else {
@@ -49,8 +49,8 @@
  async function dashboard(user){
   const role=user.role;let orders=[];
   try{orders=await loadOrders()}catch(e){app.innerHTML='<div class="staff-wrap"><div class="card-box"><h2>Unable to load orders</h2><p>'+esc(e.message)+'</p><button class="staff-btn" onclick="location.reload()">Retry</button></div></div>';return}
-  const visible=role==="Kitchen staff"?orders.filter(o=>["Pending","Confirmed","Preparing"].includes(o.order_status)):orders.filter(o=>["Pending","Confirmed","Preparing","Ready"].includes(o.order_status));
-  app.innerHTML=`<header class="staff-top"><h2>He&amp;She Coffee | ${role==="Kitchen staff"?"Kitchen Dashboard":"Cashier / Barista Dashboard"}</h2><div>Welcome, ${esc(user.name)} &nbsp; <a href="#" id="staffLogout">Logout</a></div></header><main class="staff-wrap"><h1 style="font:700 32px 'Playfair Display',serif;color:#6F4E37">${role==="Kitchen staff"?"Kitchen Queue":"Cashier / Barista Orders"}</h1><p class="staff-muted">${role==="Kitchen staff"?"Prepare orders and update their status. Customers can see updates on Track Order.":"Review customer orders, verify payments and confirm pickup collection."}</p><section class="staff-grid"><div class="staff-stat">Orders to process<strong>${visible.length}</strong></div><div class="staff-stat">Pending<strong>${orders.filter(o=>o.order_status==="Pending").length}</strong></div><div class="staff-stat">Ready<strong>${orders.filter(o=>o.order_status==="Ready").length}</strong></div><div class="staff-stat">Completed<strong>${orders.filter(o=>o.order_status==="Completed").length}</strong></div></section><div style="display:flex;justify-content:flex-end"><button class="staff-btn" id="refreshStaff">Refresh Orders</button></div><div id="staffOrders">${visible.length?visible.map(o=>orderCard(o,role)).join(""):'<div class="staff-empty">No orders waiting at the moment.</div>'}</div></main>`;
+  const visible=role==="Kitchen Staff"?orders.filter(o=>["Pending","Confirmed","Preparing"].includes(o.order_status)):orders.filter(o=>["Pending","Confirmed","Preparing","Ready"].includes(o.order_status));
+  app.innerHTML=`<header class="staff-top"><h2>He&amp;She Coffee | ${role==="Kitchen Staff"?"Kitchen Dashboard":"Cashier / Barista Dashboard"}</h2><div>Welcome, ${esc(user.name)} &nbsp; <a href="#" id="staffLogout">Logout</a></div></header><main class="staff-wrap"><h1 style="font:700 32px 'Playfair Display',serif;color:#6F4E37">${role==="Kitchen Staff"?"Kitchen Queue":"Cashier / Barista Orders"}</h1><p class="staff-muted">${role==="Kitchen Staff"?"Prepare orders and update their status. Customers can see updates on Track Order.":"Review customer orders, verify payments and confirm pickup collection."}</p><section class="staff-grid"><div class="staff-stat">Orders to process<strong>${visible.length}</strong></div><div class="staff-stat">Pending<strong>${orders.filter(o=>o.order_status==="Pending").length}</strong></div><div class="staff-stat">Ready<strong>${orders.filter(o=>o.order_status==="Ready").length}</strong></div><div class="staff-stat">Completed<strong>${orders.filter(o=>o.order_status==="Completed").length}</strong></div></section><div style="display:flex;justify-content:flex-end"><button class="staff-btn" id="refreshStaff">Refresh Orders</button></div><div id="staffOrders">${visible.length?visible.map(o=>orderCard(o,role)).join(""):'<div class="staff-empty">No orders waiting at the moment.</div>'}</div></main>`;
   document.getElementById("staffLogout").onclick=e=>{e.preventDefault();logout()};
   document.getElementById("refreshStaff").onclick=()=>dashboard(user);
   app.querySelectorAll("[data-status]").forEach(btn=>btn.onclick=async()=>{
