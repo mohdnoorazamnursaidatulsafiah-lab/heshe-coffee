@@ -1096,3 +1096,103 @@ th {
         break-inside: avoid;
     }
 }
+
+/* Cart layout improvements for mobile screens only */
+@media (max-width: 600px) {
+    .cart-section {
+        padding: 0 4%;
+        gap: 16px;
+        margin: 16px auto 40px;
+    }
+
+    .cart-section > .card-box {
+        padding: 18px 14px;
+        min-width: 0;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "image info info"
+            "image quantity price"
+            "image remove remove";
+        align-items: center;
+        column-gap: 12px;
+        row-gap: 9px;
+        padding: 16px 0;
+        min-width: 0;
+    }
+
+    .cart-item > img {
+        grid-area: image;
+        width: 64px;
+        height: 64px;
+    }
+
+    .cart-item-info {
+        grid-area: info;
+        min-width: 0;
+    }
+
+    .cart-item-info h4 {
+        font-size: 15px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .cart-item-info p {
+        font-size: 13px;
+    }
+
+    .cart-item > .qty-controls {
+        grid-area: quantity;
+        gap: 8px;
+        justify-self: start;
+    }
+
+    .cart-item > .qty-controls .qty-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    .cart-item > div[style*="min-width"] {
+        grid-area: price;
+        min-width: 0 !important;
+        white-space: nowrap;
+        font-size: 14px;
+        justify-self: end;
+    }
+
+    .cart-item > .remove-btn {
+        grid-area: remove;
+        justify-self: start;
+        padding: 7px 11px;
+    }
+
+    .cart-section .method-option {
+        gap: 8px;
+        padding: 11px 10px;
+        font-size: 13px;
+        flex-wrap: wrap;
+    }
+
+    .cart-section .method-price {
+        font-size: 13px;
+    }
+
+    .cart-section .summary-row {
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .cart-section .total-row {
+        font-size: 17px;
+    }
+
+    .cart-section .checkout-button {
+        font-size: 14px;
+        padding: 13px 12px;
+    }
+}
+
