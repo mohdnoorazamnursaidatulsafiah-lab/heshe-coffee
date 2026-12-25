@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Portal | He&She Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .staff-wrap{max-width:1180px;margin:36px auto;padding:0 20px}.staff-top{background:#6F4E37;color:#fff;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.staff-top h2{font:700 24px 'Playfair Display',serif}.staff-top a{color:#fff;text-decoration:none}.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:22px 0}.staff-stat{background:#fff;padding:22px;border-radius:14px;border:1px solid #eee2d5}.staff-stat strong{display:block;font-size:28px;color:#6F4E37}.staff-order{background:#fff;border:1px solid #eee2d5;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 5px 18px #3b29210d}.staff-order h3{color:#6F4E37;margin-bottom:8px}.staff-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}.staff-actions select{max-width:210px}.staff-btn{border:0;border-radius:8px;background:#6F4E37;color:white;padding:11px 16px;font-weight:700;cursor:pointer}.staff-btn:disabled{opacity:.5;cursor:not-allowed}.staff-muted{color:#806b5b;font-size:14px}.staff-login{max-width:470px;margin:55px auto;padding:0 18px}.staff-login .auth-card{width:100%}.staff-empty{text-align:center;padding:36px;background:#fff;border-radius:14px;color:#806b5b}
+    @media(max-width:600px){.staff-wrap{margin:22px auto}.staff-order{padding:16px}.staff-actions select{max-width:100%;width:100%}.staff-actions .staff-btn{width:100%}}
+  </style>
+</head>
+<body>
+  <div id="staffApp"></div><div id="staffToast" class="toast" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script><script src="staff.js"></script>
+</body></html>
