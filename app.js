@@ -113,8 +113,8 @@
     }
 
     // ==================== AUTH VIEWS ====================
-    function viewLogin() {
-        if (Store.getCustomerSession()) return navigate("#home");
+    async function viewLogin() {
+        if (await Store.getCustomerSession()) return navigate("#home");
         appEl.innerHTML = `
       <div class="auth-page">
         <div class="auth-card">
@@ -149,10 +149,10 @@
       </div>
     `;
 
-        document.getElementById("loginForm").addEventListener("submit", (e) => {
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const res = Store.loginCustomer(fd.get("email"), fd.get("password"));
+            const res = await Store.loginCustomer(fd.get("email"), fd.get("password"));
             if (!res.ok) {
                 document.getElementById("loginAlert").innerHTML = `<div class="alert alert-error">${h(res.message)}</div>`;
             } else {
@@ -183,10 +183,10 @@
       </div>
     `;
 
-        document.getElementById("regForm").addEventListener("submit", (e) => {
+        document.getElementById("regForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const res = Store.registerCustomer({
+            const res = await Store.registerCustomer({
                 name: fd.get("name"),
                 email: fd.get("email"),
                 phone: fd.get("phone"),
@@ -223,10 +223,10 @@
       </div>
     `;
 
-        document.getElementById("forgotForm").addEventListener("submit", (e) => {
+        document.getElementById("forgotForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const res = Store.resetCustomerPassword({
+            const res = await Store.resetCustomerPassword({
                 email: fd.get("email"),
                 phone: fd.get("phone"),
                 newPassword: fd.get("new_password"),
@@ -303,8 +303,8 @@
 
         bindCommonNav();
         appEl.querySelectorAll("[data-add]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const res = Store.addToCart(btn.dataset.add);
+            btn.addEventListener("click", async () => {
+                const res = await Store.addToCart(btn.dataset.add);
                 if (res.ok) {
                     updateCartBadges();
                     showToast(`${res.product.product_name} added to cart!`);
@@ -380,8 +380,8 @@
                 .join("");
 
             grid.querySelectorAll("[data-add]").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const res = Store.addToCart(btn.dataset.add);
+                btn.addEventListener("click", async () => {
+                    const res = await Store.addToCart(btn.dataset.add);
                     if (res.ok) {
                         updateCartBadges();
                         showToast(`${res.product.product_name} added to cart!`);
@@ -619,10 +619,10 @@
                 });
             });
 
-            document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+            document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const fd = new FormData(e.target);
-                const res = Store.placeOrder({
+                const res = await Store.placeOrder({
                     user,
                     method,
                     address: fd.get("address") || "",
@@ -662,7 +662,7 @@
         renderForm();
     }
 
-    function viewTrackOrder(user, params) {
+    async function viewTrackOrder(user, params) {
         const orders = Store.getCustomerOrders(user.id);
         let targetNumber = params.get("order");
         if (!targetNumber) {
@@ -682,7 +682,8 @@
             Cancelled: "Your order has been cancelled."
         };
 
-        function drawTrack() {
+        async function drawTrack() {
+            await Store.loadDB();
             const freshOrders = Store.getCustomerOrders(user.id);
             const order = freshOrders.find((o) => o.order_number === targetNumber) || freshOrders[0] || null;
 
@@ -766,7 +767,7 @@
             }
         }
 
-        drawTrack();
+        await drawTrack();
         liveTrackTimer = setInterval(drawTrack, 5000);
     }
 
@@ -907,10 +908,10 @@
         bindCommonNav();
         const form = document.getElementById("feedbackForm");
         if (form) {
-            form.addEventListener("submit", (e) => {
+            form.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const fd = new FormData(e.target);
-                const res = Store.submitFeedback({
+                const res = await Store.submitFeedback({
                     userId: user.id,
                     orderId: fd.get("order_id"),
                     rating: fd.get("rating"),
@@ -920,6 +921,7 @@
                     document.getElementById("fbAlert").innerHTML = `<div class="alert alert-error">${h(res.message)}</div>`;
                 } else {
                     showToast(res.message);
+                    await Store.loadDB();
                     viewCustomerFeedback(user);
                 }
             });
@@ -955,10 +957,10 @@
     `;
 
         bindCommonNav();
-        document.getElementById("profileForm").addEventListener("submit", (e) => {
+        document.getElementById("profileForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const res = Store.updateCustomerProfile(user.id, {
+            const res = await Store.updateCustomerProfile(user.id, {
                 name: fd.get("name"),
                 email: fd.get("email"),
                 phone: fd.get("phone")
@@ -969,8 +971,8 @@
     }
 
     // ==================== MANAGER VIEWS ====================
-    function viewManagerLogin() {
-        if (Store.getManagerSession()) return navigate("#manager-dashboard");
+    async function viewManagerLogin() {
+        if (await Store.getManagerSession()) return navigate("#manager-dashboard");
         appEl.innerHTML = `
       <div class="auth-page">
         <div class="auth-card">
@@ -995,10 +997,10 @@
       </div>
     `;
 
-        document.getElementById("mgrLoginForm").addEventListener("submit", (e) => {
+        document.getElementById("mgrLoginForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const res = Store.loginManager(fd.get("email"), fd.get("password"));
+            const res = await Store.loginManager(fd.get("email"), fd.get("password"));
             if (!res.ok) {
                 document.getElementById("mgrAlert").innerHTML = `<div class="alert alert-error">${h(res.message)}</div>`;
             } else {
@@ -1026,7 +1028,6 @@
             <h1 style="font-family:'Playfair Display',serif;color:#6F4E37;">Welcome, ${h(mgr.name)}!</h1>
             <p style="color:#806b5b;">He&amp;She Coffee Management Dashboard</p>
           </div>
-          <button class="btn-sm btn-cancel" id="resetDemoBtn">Reset Demo Data</button>
         </div>
 
         <div class="stats-grid">
@@ -1066,13 +1067,6 @@
     `;
 
         bindCommonNav();
-        document.getElementById("resetDemoBtn").addEventListener("click", () => {
-            if (confirm("Reset all demo data (orders, menu, feedback) back to initial sample?")) {
-                Store.resetDemoData();
-                showToast("Demo data has been reset.");
-                viewManagerDashboard(mgr);
-            }
-        });
     }
 
     function viewManagerOrders() {
@@ -1129,12 +1123,13 @@
 
         bindCommonNav();
         appEl.querySelectorAll("[data-order-status]").forEach((form) => {
-            form.addEventListener("submit", (e) => {
+            form.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const orderId = form.dataset.orderStatus;
                 const newStatus = new FormData(form).get("status");
-                const res = Store.updateOrderStatus(orderId, newStatus);
+                const res = await Store.updateOrderStatus(orderId, newStatus);
                 showToast(res.message);
+                await Store.loadDB();
                 viewManagerOrders();
             });
         });
@@ -1257,12 +1252,13 @@
                     image: imageValue
                 };
 
-                const res = editProduct ? Store.editMenuProduct(payload) : Store.addMenuProduct(payload);
+                const res = editProduct ? await Store.editMenuProduct(payload) : await Store.addMenuProduct(payload);
                 if (!res.ok) {
                     document.getElementById("menuFormAlert").innerHTML = `<div class="alert alert-error">${h(res.message)}</div>`;
                     return;
                 }
                 showToast(res.message);
+                await Store.loadDB();
                 navigate("#manager-menu");
                 if (!editProduct) viewManagerMenu(new URLSearchParams());
             } catch (err) {
@@ -1271,19 +1267,21 @@
         });
 
         appEl.querySelectorAll("[data-del-prod]").forEach((btn) => {
-            btn.addEventListener("click", () => {
+            btn.addEventListener("click", async () => {
                 if (confirm("Are you sure you want to delete this product?")) {
-                    const res = Store.deleteMenuProduct(btn.dataset.delProd);
+                    const res = await Store.deleteMenuProduct(btn.dataset.delProd);
                     showToast(res.message);
+                    await Store.loadDB();
                     viewManagerMenu(new URLSearchParams());
                 }
             });
         });
 
         appEl.querySelectorAll("[data-toggle-avail]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const res = Store.updateMenuAvailability(btn.dataset.toggleAvail, btn.dataset.next);
+            btn.addEventListener("click", async () => {
+                const res = await Store.updateMenuAvailability(btn.dataset.toggleAvail, btn.dataset.next);
                 showToast(res.message);
+                await Store.loadDB();
                 viewManagerMenu(new URLSearchParams());
             });
         });
@@ -1436,7 +1434,9 @@
     }
 
     // ==================== ROUTER ====================
-    function router() {
+    let routeVersion = 0;
+    async function router() {
+        const currentVersion = ++routeVersion;
         if (liveTrackTimer) {
             clearInterval(liveTrackTimer);
             liveTrackTimer = null;
@@ -1453,8 +1453,17 @@
 
         // Manager protected routes
         if (route.startsWith("manager-")) {
-            const mgr = Store.getManagerSession();
+            const mgr = await Store.getManagerSession();
+            if (currentVersion !== routeVersion) return;
             if (!mgr) return navigate("#manager-login");
+            try {
+                await Store.loadDB();
+            } catch (error) {
+                appEl.innerHTML = '<div class="auth-page"><div class="auth-card"><h1>Unable to load data</h1><p>Please check your Supabase connection and table permissions, then refresh.</p></div></div>';
+                console.error("Supabase load error:", error);
+                return;
+            }
+            if (currentVersion !== routeVersion) return;
             if (route === "manager-dashboard") return viewManagerDashboard(mgr);
             if (route === "manager-orders") return viewManagerOrders();
             if (route === "manager-menu") return viewManagerMenu(params);
@@ -1464,8 +1473,17 @@
         }
 
         // Customer protected routes
-        const user = Store.getCustomerSession();
+        const user = await Store.getCustomerSession();
+        if (currentVersion !== routeVersion) return;
         if (!user) return navigate("#login");
+        try {
+            await Store.loadDB();
+        } catch (error) {
+            appEl.innerHTML = '<div class="auth-page"><div class="auth-card"><h1>Unable to load data</h1><p>Please check your Supabase connection and table permissions, then refresh.</p></div></div>';
+            console.error("Supabase load error:", error);
+            return;
+        }
+        if (currentVersion !== routeVersion) return;
 
         switch (route) {
             case "home": return viewHome(user);
