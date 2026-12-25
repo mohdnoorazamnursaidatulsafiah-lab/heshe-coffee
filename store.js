@@ -6,6 +6,7 @@
     const LAST_ORDER_KEY = "hesheLastOrder";
 
     const sb = () => window.sb;
+    let dbCache = null;
 
     async function sha256(text) {
         const data = new TextEncoder().encode(text);
@@ -45,7 +46,7 @@
     }
 
     // ==================== FETCH ALL DATA FROM SUPABASE ====================
-    async function getDB() {
+    async function loadDB() {
         const [catR, menuR, userR, orderR, itemR, payR, fbR] = await Promise.all([
             sb().from("categories").select("*").order("id", { ascending: true }),
             sb().from("menu").select("*").order("id", { ascending: true }),
@@ -77,13 +78,19 @@
             items: itemsByOrder[o.id] || []
         }));
 
-        return {
+        dbCache = {
             categories: catR.data || [],
             menu: menuR.data || [],
             users: (userR.data || []).map((u) => ({ ...u, created_at: formatDate(u.created_at) })),
             orders,
             feedback: (fbR.data || []).map((f) => ({ ...f, created_at: formatDate(f.created_at) }))
         };
+        return dbCache;
+    }
+
+    function getDB() {
+        if (!dbCache) throw new Error("Database has not been loaded. Please refresh the page.");
+        return dbCache;
     }
 
     // ==================== AUTH ====================
@@ -401,8 +408,8 @@
         };
     }
 
-    async function getCustomerOrders(userId) {
-        const db = await getDB();
+    function getCustomerOrders(userId) {
+        const db = getDB();
         return db.orders.filter((o) => Number(o.user_id) === Number(userId));
     }
 
@@ -522,6 +529,7 @@
 
     window.Store = {
         getDB,
+        loadDB,
         escapeHtml,
         formatRM,
         statusColor,
